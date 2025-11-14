@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="16dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:id="@+id/per_game_settings_root"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/per_game_switch_enabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/per_game_settings_enable_custom"
+            android:checked="false" />
+
+        <LinearLayout
+            android:id="@+id/per_game_settings_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="@string/per_game_settings_renderer"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/per_game_spinner_renderer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/renderers" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/per_game_settings_aspect_ratio"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/per_game_spinner_aspect_ratio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/aspect_ratios" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/per_game_settings_upscale"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/per_game_upscale_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/settings_upscale_default"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/per_game_slider_upscale"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:value="1"
+                android:valueFrom="1"
+                android:valueTo="8"
+                android:stepSize="1"
+                app:labelBehavior="gone"
+                app:tickVisible="false" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/per_game_settings_texture_filtering"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/per_game_spinner_texture_filtering"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/texture_filtering" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/per_game_settings_interlace"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/per_game_spinner_interlace"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/interlace_modes" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/per_game_switch_fxaa"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/per_game_settings_fxaa" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/per_game_settings_cas_mode"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/per_game_spinner_cas_mode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/cas_modes" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/per_game_settings_acc_blending"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/per_game_spinner_acc_blending"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/acc_blending" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/per_game_settings_anisotropic"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/per_game_spinner_anisotropic"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/anisotropic" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/per_game_settings_trilinear"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/per_game_spinner_trilinear"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/trilinear_filtering" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/per_game_settings_dithering"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/per_game_spinner_dithering"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/dithering_modes" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/per_game_settings_brightness"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/per_game_brightness_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/settings_brightness_value_default"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/per_game_slider_brightness"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:value="100"
+                android:valueFrom="0"
+                android:valueTo="200"
+                android:stepSize="1"
+                app:labelBehavior="gone"
+                app:tickVisible="false" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/per_game_switch_widescreen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/per_game_settings_widescreen" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/per_game_switch_enable_cheats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/per_game_settings_enable_cheats" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/per_game_switch_no_interlacing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/per_game_settings_no_interlacing" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/per_game_switch_load_textures"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/per_game_settings_load_textures" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/per_game_switch_async_textures"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/per_game_settings_async_textures" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/per_game_switch_precache_textures"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/per_game_settings_precache_textures" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/per_game_switch_show_fps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/per_game_settings_show_fps" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/per_game_switch_frame_limiter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/per_game_settings_frame_limiter" />
+
+            <TextView
+                android:id="@+id/per_game_fps_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/settings_fps_limit_label_default"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/per_game_slider_fps_limit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:value="60"
+                android:valueFrom="30"
+                android:valueTo="180"
+                android:stepSize="1"
+                app:labelBehavior="gone"
+                app:tickVisible="false" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/per_game_switch_vsync"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/per_game_settings_vsync" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/per_game_switch_hardware_readbacks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/per_game_settings_hardware_readbacks" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

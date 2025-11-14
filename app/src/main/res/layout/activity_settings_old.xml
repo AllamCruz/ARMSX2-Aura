@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent">
+
+	<LinearLayout
+		android:orientation="vertical"
+		android:padding="16dp"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content">
+
+		<TextView
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_graphics"
+			android:textStyle="bold"
+			android:textSize="18sp" />
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_renderer"
+			android:paddingTop="12dp"/>
+		<Spinner
+			android:id="@+id/sp_renderer"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"/>
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_resolution"
+			android:paddingTop="12dp"/>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:gravity="center_vertical">
+			<SeekBar
+				android:id="@+id/sb_upscale"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"/>
+			<TextView
+				android:id="@+id/tv_upscale_value"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:paddingStart="12dp"
+				android:text="@string/common_value_1x"/>
+		</LinearLayout>
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_texture_filtering"
+			android:paddingTop="12dp"/>
+		<Spinner
+			android:id="@+id/sp_filtering"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"/>
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_deinterlace"
+			android:paddingTop="12dp"/>
+		<Spinner
+			android:id="@+id/sp_interlace"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"/>
+
+		<Switch
+			android:id="@+id/sw_hw_mipmap"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_hw_mipmap"/>
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_texture_preloading"
+			android:paddingTop="12dp"/>
+		<Spinner
+			android:id="@+id/sp_texture_preloading"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"/>
+
+		<Switch
+			android:id="@+id/sw_vsync"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_vsync"/>
+
+		<Switch
+			android:id="@+id/sw_osd_fps"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/dialog_settings_show_fps"/>
+
+		<Switch
+			android:id="@+id/sw_perf_overlay"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_show_overlay"/>
+
+		<Switch
+			android:id="@+id/sw_hw_readbacks"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/dialog_settings_hardware_readbacks"/>
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_quality"
+			android:paddingTop="12dp"/>
+		<Spinner
+			android:id="@+id/sp_acc_blending"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"/>
+		<Spinner
+			android:id="@+id/sp_anisotropic"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"/>
+
+        <Switch
+			android:id="@+id/sw_fsui"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_fullscreen"/>
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/activity_settings_old_memory_cards"
+			android:paddingTop="12dp"/>
+		<Button
+			android:id="@+id/btn_import_memcard"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/settings_memory_import"/>
+
+		<Button
+			android:id="@+id/btn_about"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/settings_footer_about"/>
+
+		<Button
+			android:id="@+id/btn_back"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/settings_footer_back"
+			android:layout_marginTop="16dp"/>
+
+	</LinearLayout>
+
+</ScrollView>
+

@@ -1,0 +1,73 @@
+<resources>
+    <style name="Theme.PCSX2" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="dynamicColorThemeOverlay">@style/ThemeOverlay.Material3.DynamicColors.DayNight</item>
+        <item name="navigationViewStyle">@style/Widget.Material3.NavigationView</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:fitsSystemWindows">true</item>
+        <item name="android:windowTranslucentStatus">false</item>
+        <item name="android:windowTranslucentNavigation">false</item>
+    </style>
+
+    <style name="ThemeOverlay.ARMSX2.Aura.CobaltLight" parent="">
+        <item name="colorPrimary">#3B5BFF</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#DDE1FF</item>
+        <item name="colorOnPrimaryContainer">#001452</item>
+        <item name="colorSecondary">#4B5CC7</item>
+        <item name="colorOnSecondary">#FFFFFFFF</item>
+        <item name="colorSecondaryContainer">#E0E4FF</item>
+        <item name="colorOnSecondaryContainer">#001658</item>
+        <item name="colorTertiary">#0060A7</item>
+        <item name="colorOnTertiary">#FFFFFFFF</item>
+        <item name="colorTertiaryContainer">#D1E4FF</item>
+        <item name="colorOnTertiaryContainer">#001C36</item>
+    </style>
+
+    <style name="ThemeOverlay.ARMSX2.Aura.EmeraldLight" parent="">
+        <item name="colorPrimary">#2E9B64</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#B7F1CC</item>
+        <item name="colorOnPrimaryContainer">#002111</item>
+        <item name="colorSecondary">#3F6B55</item>
+        <item name="colorOnSecondary">#FFFFFFFF</item>
+        <item name="colorSecondaryContainer">#C1EAD5</item>
+        <item name="colorOnSecondaryContainer">#002112</item>
+        <item name="colorTertiary">#23657E</item>
+        <item name="colorOnTertiary">#FFFFFFFF</item>
+        <item name="colorTertiaryContainer">#BDE9FF</item>
+        <item name="colorOnTertiaryContainer">#001F2D</item>
+    </style>
+
+    <style name="ThemeOverlay.ARMSX2.Aura.AmethystDark" parent="">
+        <item name="colorPrimary">#CFBCFF</item>
+        <item name="colorOnPrimary">#381E72</item>
+        <item name="colorPrimaryContainer">#4F378B</item>
+        <item name="colorOnPrimaryContainer">#EADDFF</item>
+        <item name="colorSecondary">#CBC2DB</item>
+        <item name="colorOnSecondary">#342C40</item>
+        <item name="colorSecondaryContainer">#4B4257</item>
+        <item name="colorOnSecondaryContainer">#E7DEF6</item>
+        <item name="colorTertiary">#E5C0F9</item>
+        <item name="colorOnTertiary">#48235A</item>
+        <item name="colorTertiaryContainer">#632F73</item>
+        <item name="colorOnTertiaryContainer">#F8D8FF</item>
+    </style>
+
+    <style name="ThemeOverlay.ARMSX2.Aura.NeonDark" parent="">
+        <item name="colorPrimary">#76F2C8</item>
+        <item name="colorOnPrimary">#003829</item>
+        <item name="colorPrimaryContainer">#00513C</item>
+        <item name="colorOnPrimaryContainer">#9AFFE2</item>
+        <item name="colorSecondary">#B3CCC2</item>
+        <item name="colorOnSecondary">#1F352D</item>
+        <item name="colorSecondaryContainer">#364B43</item>
+        <item name="colorOnSecondaryContainer">#CFE9DC</item>
+        <item name="colorTertiary">#F0B2D5</item>
+        <item name="colorOnTertiary">#4D1D3C</item>
+        <item name="colorTertiaryContainer">#672A53</item>
+        <item name="colorOnTertiaryContainer">#FFD7E9</item>
+    </style>
+</resources>
+

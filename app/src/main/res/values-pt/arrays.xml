@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="renderers">
+        <item>Automático</item>
+        <item>OpenGL</item>
+        <item>Software</item>
+        <item>Vulkan</item>
+    </string-array>
+
+    <string-array name="texture_filtering">
+        <item>PS2 (padrão)</item>
+        <item>Forçado</item>
+        <item>Vizinho mais próximo</item>
+    </string-array>
+
+    <string-array name="interlace_modes">
+        <item>Automático</item>
+        <item>Desativado</item>
+        <item>Weave TFF</item>
+        <item>Weave BFF</item>
+        <item>Bob TFF</item>
+        <item>Bob BFF</item>
+        <item>Blend TFF</item>
+        <item>Blend BFF</item>
+        <item>Adaptativo TFF</item>
+        <item>Adaptativo BFF</item>
+    </string-array>
+
+    <string-array name="cas_modes">
+        <item>Nenhum (padrão)</item>
+        <item>Apenas nitidez (interno)</item>
+        <item>Nitidez e redimensionamento (tela)</item>
+    </string-array>
+
+    <string-array name="texture_preloading">
+        <item>Desativado</item>
+        <item>Parcial</item>
+        <item>Completo</item>
+    </string-array>
+
+    <string-array name="bilinear_present">
+        <item>Desativado</item>
+        <item>Bilinear (suave)</item>
+        <item>Bilinear (nítido)</item>
+    </string-array>
+
+    <string-array name="trilinear_filtering">
+        <item>Automático</item>
+        <item>Desativado</item>
+        <item>PS2</item>
+        <item>Forçado</item>
+    </string-array>
+
+    <string-array name="dithering_modes">
+        <item>Desativado</item>
+        <item>Escalonado</item>
+        <item>Sem escala (padrão)</item>
+        <item>Forçar 32 bits</item>
+    </string-array>
+
+    <string-array name="acc_blending">
+        <item>Mínima</item>
+        <item>Básica</item>
+        <item>Média</item>
+        <item>Alta</item>
+        <item>Completa</item>
+        <item>Máxima</item>
+    </string-array>
+
+    <string-array name="anisotropic">
+        <item>Desativado</item>
+        <item>2x</item>
+        <item>4x</item>
+        <item>8x</item>
+        <item>16x</item>
+    </string-array>
+
+    <string-array name="aspect_ratios">
+        <item>Esticar</item>
+        <item>Automático 4:3/3:2</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>10:7</item>
+    </string-array>
+
+    <string-array name="orientation_mode_entries">
+        <item>@string/settings_orientation_mode_system</item>
+        <item>@string/settings_orientation_mode_landscape</item>
+        <item>@string/settings_orientation_mode_portrait</item>
+    </string-array>
+
+    <string-array name="orientation_mode_values">
+        <item>system</item>
+        <item>landscape</item>
+        <item>portrait</item>
+    </string-array>
+
+    <string-array name="theme_mode_entries">
+        <item>@string/settings_theme_mode_system</item>
+        <item>@string/settings_theme_mode_light</item>
+        <item>@string/settings_theme_mode_dark</item>
+        <item>@string/settings_theme_mode_cobalt</item>
+        <item>@string/settings_theme_mode_emerald</item>
+        <item>@string/settings_theme_mode_amethyst</item>
+        <item>@string/settings_theme_mode_neon</item>
+    </string-array>
+
+    <string-array name="theme_mode_values">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+        <item>aura_cobalt_light</item>
+        <item>aura_emerald_light</item>
+        <item>aura_amethyst_dark</item>
+        <item>aura_neon_dark</item>
+    </string-array>
+
+    <string-array name="resolution_scales">
+        <item>1x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>4x</item>
+        <item>5x</item>
+        <item>6x</item>
+        <item>7x</item>
+        <item>8x</item>
+    </string-array>
+
+    <string-array name="auto_flush_hw">
+        <item>Desativado</item>
+        <item>Somente sprites</item>
+        <item>Ativado</item>
+    </string-array>
+
+    <string-array name="cpu_cores_basic">
+        <item>Tradutor (padrão)</item>
+        <item>Interpretador</item>
+    </string-array>
+
+    <string-array name="audio_sync_modes">
+        <item>Desativado</item>
+        <item>TimeStretch</item>
+    </string-array>
+
+    <string-array name="hw_download_modes">
+        <item>Desativado</item>
+        <item>Ativado</item>
+        <item>Sprite na CPU</item>
+    </string-array>
+
+    <string-array name="clamp_modes_ee">
+        <item>Nenhum</item>
+        <item>Normal (padrão)</item>
+        <item>Extra + preservar sinal</item>
+        <item>Completo</item>
+    </string-array>
+
+    <string-array name="clamp_modes_vu">
+        <item>Nenhum</item>
+        <item>Normal (padrão)</item>
+        <item>Extra</item>
+        <item>Extra + preservar sinal</item>
+    </string-array>
+
+    <string-array name="round_modes">
+        <item>Mais próximo</item>
+        <item>Infinito negativo</item>
+        <item>Infinito positivo</item>
+        <item>Cortar (zero)</item>
+    </string-array>
+
+    <string-array name="vsync_queue_sizes">
+        <item>Ideal (0)</item>
+        <item>1</item>
+        <item>2 (padrão)</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+</resources>
+
