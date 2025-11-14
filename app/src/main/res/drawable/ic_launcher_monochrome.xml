@@ -3,3 +3,4 @@
     android:gravity="center"
     android:src="@drawable/ic_launcher_bitmap"
     android:tint="#FFFFFFFF" />
+

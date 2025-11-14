@@ -48,3 +48,4 @@ ARMSX2 Aura presta homenagem a cada uma dessas pessoas. Esta é apenas uma ediç
 ---
 
 ARMSX2 Aura é um gesto de apreço. Não é “a grande novidade” nem pretende redefinir a emulação no Android. É apenas uma releitura leve, construída com cuidado, dedicada à comunidade que segue acreditando no potencial do ARMSX2. Aproveite, experimente, contribua com ideias e, acima de tudo, continue celebrando o trabalho dos criadores originais. Obrigado.*** End Patch
+
