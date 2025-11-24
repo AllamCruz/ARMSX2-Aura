@@ -24,6 +24,13 @@ static bool intExitExecution = false;
 static fastjmp_buf intJmpBuf;
 static u32 intLastBranchTo;
 
+// Performance optimization: cache debug state and cycle multiplier
+// Flags cacheadas para evitar verificações desnecessárias no hot path
+static bool s_ee_debug_enabled = false;
+static bool s_ee_breakpoints_active = false;  // Cache: há breakpoints ativos?
+static bool s_ee_memchecks_active = false;     // Cache: há memchecks ativos?
+static u32 s_cycle_multiplier = 2; // Cache do multiplicador de ciclos
+
 static void intEventTest();
 
 void intUpdateCPUCycles()
@@ -147,21 +154,28 @@ void intCheckMemcheck()
 	}
 }
 
-static void execI()
+static __fi void execI()
 {
 	// execI is called for every instruction so it must remains as light as possible.
-	// If you enable the next define, Interpreter will be much slower (around
-	// ~4fps on 3.9GHz Haswell vs ~8fps (even 10fps on dev build))
-	// Extra note: due to some cycle count issue PCSX2's internal debugger is
-	// not yet usable with the interpreter
-//#define EXTRA_DEBUG
-#if defined(EXTRA_DEBUG) || defined(PCSX2_DEVBUILD)
-	// check if any breakpoints or memchecks are triggered by this instruction
-	if (isBreakpointNeeded(cpuRegs.pc))
-		intBreakpoint(false);
-
-	intCheckMemcheck();
-#endif
+	// Optimized hot path - debug checks moved to unlikely branch for better performance
+	
+	// Debug checks only when enabled (runtime flag) - avoids overhead in release builds
+	// Verificações separadas para breakpoints e memchecks para melhor performance
+	if (s_ee_debug_enabled) [[unlikely]]
+	{
+		// Fast path: verifica flags cacheadas antes de fazer chamadas custosas
+		if (s_ee_breakpoints_active) [[unlikely]]
+		{
+			if (isBreakpointNeeded(cpuRegs.pc))
+				intBreakpoint(false);
+		}
+		
+		// Memchecks são mais raros, verifica flag cacheada primeiro
+		if (s_ee_memchecks_active) [[unlikely]]
+		{
+			intCheckMemcheck();
+		}
+	}
 
 	const u32 pc = cpuRegs.pc;
 	// We need to increase the pc before executing the memRead32. An exception could appears
@@ -172,41 +186,9 @@ static void execI()
 	cpuRegs.code = memRead32( pc );
 
 	const OPCODE& opcode = GetCurrentInstruction();
-#if 0
-	static long int runs = 0;
-	//use this to find out what opcodes your game uses. very slow! (rama)
-	runs++;
-	 //leave some time to startup the testgame
-	if (runs > 1599999999)
-	{
-		 //find all opcodes beginning with "L"
-		if (opcode.Name[0] == 'L')
-		{
-			Console.WriteLn ("Load %s", opcode.Name);
-		}
-	}
-#endif
 
-#if 0
-	static long int print_me = 0;
-	// Based on cycle
-	// if ( cpuRegs.cycle > 0x4f24d714 )
-	// Or dump from a particular PC (useful to debug handler/syscall)
-	if (pc == 0x80000000)
-	{
-		print_me = 2000;
-	}
-	if (print_me)
-	{
-		print_me--;
-		disOut.clear();
-		disR5900Fasm(disOut, cpuRegs.code, pc);
-		CPU_LOG( disOut.c_str() );
-	}
-#endif
-
-
-	cpuBlockCycles += opcode.cycles * (2 - ((cpuRegs.CP0.n.Config >> 18) & 0x1));
+	// Optimized cycle calculation using cached multiplier - avoids memory access on hot path
+	cpuBlockCycles += opcode.cycles * s_cycle_multiplier;
 
 	opcode.interpret();
 }
@@ -542,10 +524,47 @@ static void intReserve()
 	// fixme : detect cpu for use the optimize asm code
 }
 
+// Function to update cycle multiplier when Config changes
+void intUpdateCycleMultiplier()
+{
+	s_cycle_multiplier = 2 - ((cpuRegs.CP0.n.Config >> 18) & 0x1);
+}
+
+// Function to enable/disable debug checks
+void intSetDebugEnabled(bool enabled)
+{
+	s_ee_debug_enabled = enabled;
+	// Atualiza flags cacheadas quando debug é habilitado/desabilitado
+	if (enabled)
+	{
+		s_ee_breakpoints_active = (CBreakPoints::GetNumBreakpoints() > 0);
+		s_ee_memchecks_active = (CBreakPoints::GetNumMemchecks() > 0);
+	}
+	else
+	{
+		s_ee_breakpoints_active = false;
+		s_ee_memchecks_active = false;
+	}
+}
+
+// Funções para atualizar flags cacheadas quando breakpoints/memchecks mudam
+// Devem ser chamadas quando breakpoints/memchecks são adicionados/removidos
+void intUpdateBreakpointCache()
+{
+	s_ee_breakpoints_active = (CBreakPoints::GetNumBreakpoints() > 0);
+}
+
+void intUpdateMemcheckCache()
+{
+	s_ee_memchecks_active = (CBreakPoints::GetNumMemchecks() > 0);
+}
+
 static void intReset()
 {
 	cpuRegs.branch = 0;
 	branch2 = 0;
+	// Update cycle multiplier cache on reset
+	intUpdateCycleMultiplier();
 }
 
 static void intEventTest()

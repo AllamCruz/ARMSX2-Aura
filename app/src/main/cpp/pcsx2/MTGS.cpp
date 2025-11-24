@@ -14,6 +14,7 @@
 #include "common/StringUtil.h"
 #include "common/WrappedMemCopy.h"
 
+#include <atomic>
 #include <list>
 #include <mutex>
 #include <thread>
@@ -628,13 +629,21 @@ void MTGS::WaitGS(bool syncRegs, bool weakWait, bool isMTVU)
 		u32 startP1Packs = path.GetPendingGSPackets();
 		if (startP1Packs)
 		{
+			// Polling loop otimizado: usa barreira de memória adequada e yield para evitar busy-waiting
+			// Barreira de memória garante que leituras subsequentes vejam atualizações do MTGS thread
 			while (true)
 			{
-				// m_mtx_RingBufferBusy2.Wait();
-				s_mtx_RingBufferBusy2.lock();
-				s_mtx_RingBufferBusy2.unlock();
+				// Barreira de memória acquire garante que leituras vejam atualizações mais recentes
+				// do MTGS thread antes de verificar GetPendingGSPackets()
+				std::atomic_thread_fence(std::memory_order_acquire);
+				
+				// Verifica se o número de pacotes pendentes mudou (MTGS processou um pacote)
 				if (path.GetPendingGSPackets() != startP1Packs)
 					break;
+				
+				// Yield para evitar busy-waiting excessivo e dar chance ao MTGS thread
+				// Isso reduz uso de CPU enquanto espera o MTGS processar o pacote
+				std::this_thread::yield();
 			}
 		}
 	}

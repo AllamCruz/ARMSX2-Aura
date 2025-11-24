@@ -255,13 +255,13 @@ void VU_Thread::ReserveSpace(s32 size)
 }
 
 // Use this when reading read_pos from ee thread
-__fi s32 VU_Thread::GetReadPos()
+__fi s32 VU_Thread::GetReadPos() const
 {
 	return m_ato_read_pos.load(std::memory_order_acquire);
 }
 
 // Use this when reading write_pos from vu thread
-__fi s32 VU_Thread::GetWritePos()
+__fi s32 VU_Thread::GetWritePos() const
 {
 	return m_ato_write_pos.load(std::memory_order_acquire);
 }
@@ -435,6 +435,10 @@ bool VU_Thread::IsDone()
 void VU_Thread::WaitVU()
 {
 	MTVU_LOG("MTVU - WaitVU!");
+	// Otimização: verificar se já está vazio antes de bloquear (fast path)
+	// Isso evita overhead de sincronização quando não há trabalho pendente
+	if (likely(IsDone())) [[likely]]
+		return;
 	semaEvent.WaitForEmpty();
 }
 

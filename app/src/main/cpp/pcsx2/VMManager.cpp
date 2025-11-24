@@ -15,6 +15,7 @@
 #include "GS/Renderers/HW/GSTextureReplacements.h"
 #include "GSDumpReplayer.h"
 #include "GameDatabase.h"
+#include "GamefixesCache.h"
 #include "GameList.h"
 #include "Host.h"
 #include "INISettingsInterface.h"
@@ -1786,6 +1787,7 @@ bool VMManager::Initialize(VMBootParameters boot_params)
 	Internal::ClearCPUExecutionCaches();
 	FPControlRegister::SetCurrent(EmuConfig.Cpu.FPUFPCR);
 	memBindConditionalHandlers();
+	GamefixesCache::UpdateCache(); // Atualiza cache de gamefixes
 	SysMemory::Reset();
 	cpuReset();
 
@@ -2035,6 +2037,7 @@ void VMManager::Reset()
 	memSetExtraMemMode(EmuConfig.Cpu.ExtraMemory);
 	Internal::ClearCPUExecutionCaches();
 	memBindConditionalHandlers();
+	GamefixesCache::UpdateCache(); // Atualiza cache de gamefixes
 	SysMemory::Reset();
 	cpuReset();
 	hwReset();
@@ -2888,7 +2891,6 @@ void VMManager::LogCPUCapabilities()
 
 void VMManager::InitializeCPUProviders()
 {
-//#ifdef _M_X86 // TODO(Stenzek): Remove me once EE/VU/IOP recs are added.
 	recCpu.Reserve();
 	psxRec.Reserve();
 
@@ -2899,12 +2901,22 @@ void VMManager::InitializeCPUProviders()
 
 	CpuMicroVU0.Reserve();
 	CpuMicroVU1.Reserve();
-//#else
-//	// Despite not having any VU recompilers on ARM64, therefore no MTVU,
-//	// we still need the thread alive. Otherwise the read and write positions
-//	// of the ring buffer wont match, and various systems in the emulator end up deadlocked.
-//	vu1Thread.Open();
-//#endif
+
+	// CRÍTICO: Em ARM64, mesmo sem recompilador VU, a thread MTVU precisa estar viva
+	// para evitar deadlocks no ring buffer. O interpretador VU1 não abre a thread,
+	// então garantimos que ela seja aberta aqui para sincronização correta.
+	// Isso é necessário porque o sistema de sincronização depende das posições de
+	// leitura/escrita do ring buffer estarem sincronizadas, mesmo quando não usamos MTVU ativamente.
+#ifndef PCSX2_ARM64_DYNAREC
+	// Em x86, o recMicroVU1.Reserve() já abre a thread, então não precisamos fazer nada
+#else
+	// Em ARM64, se não há recompilador VU disponível, garantimos que a thread esteja aberta
+	// para evitar deadlocks quando o sistema tenta sincronizar o ring buffer
+	if (!vu1Thread.IsOpen())
+	{
+		vu1Thread.Open();
+	}
+#endif
 
 	VifUnpackSSE_Init();
 }
@@ -2914,7 +2926,6 @@ void VMManager::ShutdownCPUProviders()
     dVifRelease(1);
     dVifRelease(0);
 
-//#ifdef _M_X86 // TODO(Stenzek): Remove me once EE/VU/IOP recs are added.
 	CpuMicroVU1.Shutdown();
 	CpuMicroVU0.Shutdown();
 
@@ -2923,12 +2934,6 @@ void VMManager::ShutdownCPUProviders()
 #ifdef PCSX2_ARM64_DYNAREC
 	jitA64Cpu.Shutdown();
 #endif
-//#else
-//	// See the comment in the InitializeCPUProviders for an explaination why we
-//	// still need to manage the MTVU thread.
-//	if (vu1Thread.IsOpen())
-//		vu1Thread.WaitVU();
-//#endif
 }
 
 void VMManager::UpdateCPUImplementations()
@@ -2942,7 +2947,6 @@ void VMManager::UpdateCPUImplementations()
         return;
     }
 
-//#ifdef _M_X86 // TODO(Stenzek): Remove me once EE/VU/IOP recs are added.
     // CPU core selection: 0=Translator, 1=Interpreter, 2=ARM64 Dynarec (if available)
     const s32 core_type = EmuConfig.Cpu.CoreType;
     if (core_type == 1)
@@ -2974,13 +2978,6 @@ void VMManager::UpdateCPUImplementations()
 
 	CpuVU0 = EmuConfig.Cpu.Recompiler.EnableVU0 ? static_cast<BaseVUmicroCPU*>(&CpuMicroVU0) : static_cast<BaseVUmicroCPU*>(&CpuIntVU0);
 	CpuVU1 = EmuConfig.Cpu.Recompiler.EnableVU1 ? static_cast<BaseVUmicroCPU*>(&CpuMicroVU1) : static_cast<BaseVUmicroCPU*>(&CpuIntVU1);
-//#else
-//	Cpu = &intCpu;
-//	psxCpu = &psxInt;
-//
-//	CpuVU0 = &CpuIntVU0;
-//	CpuVU1 = &CpuIntVU1;
-//#endif
 }
 
 void VMManager::Internal::ClearCPUExecutionCaches()
@@ -2988,11 +2985,9 @@ void VMManager::Internal::ClearCPUExecutionCaches()
 	Cpu->Reset();
 	psxCpu->Reset();
 
-//#ifdef _M_X86 // TODO(Stenzek): Remove me once EE/VU/IOP recs are added.
 	// mVU's VU0 needs to be properly initialized for macro mode even if it's not used for micro mode!
 	if (CHECK_EEREC && !EmuConfig.Cpu.Recompiler.EnableVU0)
 		CpuMicroVU0.Reset();
-//#endif
 
 	CpuVU0->Reset();
 	CpuVU1->Reset();
@@ -3221,6 +3216,7 @@ void VMManager::CheckForCPUConfigChanges(const Pcsx2Config& old_config)
 	ConsoleLogWriter<LOGLEVEL_INFO>::WriteLn("Updating CPU configuration...");
 	FPControlRegister::SetCurrent(EmuConfig.Cpu.FPUFPCR);
 	Internal::ClearCPUExecutionCaches();
+	GamefixesCache::UpdateCache(); // Atualiza cache de gamefixes para hot paths
 	memBindConditionalHandlers();
 
 	if (EmuConfig.Cpu.Recompiler.EnableFastmem != old_config.Cpu.Recompiler.EnableFastmem)

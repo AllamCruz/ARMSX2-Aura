@@ -64,7 +64,8 @@ public:
 	virtual void Clear(u32 Addr, u32 Size)=0;
 
 	// Executes a Block based on EE delta time (see VUmicro.cpp)
-	void ExecuteBlock(bool startUp = 0);
+	// startUp: if true, executes with 0 cycles (startup mode), otherwise calculates delta from EE cycles
+	void ExecuteBlock(bool startUp = false);
 
 	// C++ Calling Conventions are unstable, and some compilers don't even allow us to take the
 	// address of C++ methods.  We need to use a wrapper function to invoke the ExecuteBlock from

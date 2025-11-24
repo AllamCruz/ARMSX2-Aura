@@ -74,6 +74,11 @@ public:
 
 	// Waits till MTVU is done processing
 	void WaitVU();
+	
+	// Fast check if VU thread is done (non-blocking)
+	__fi bool IsDoneFast() const {
+		return GetReadPos() == GetWritePos();
+	}
 
 	void Get_MTVUChanges();
 
@@ -101,8 +106,8 @@ private:
 	void WaitOnSize(s32 size);
 	void ReserveSpace(s32 size);
 
-	s32 GetReadPos();
-	s32 GetWritePos();
+	s32 GetReadPos() const;
+	s32 GetWritePos() const;
 
 	u32* GetWritePtr();
 

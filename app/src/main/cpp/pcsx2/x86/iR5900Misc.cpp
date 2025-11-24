@@ -220,13 +220,13 @@ void recCOP1_Unknown()
 **********************************************************/
 
 // Suikoden 3 uses it a lot
-void recCACHE() //Interpreter only!
+// CACHE instruction: Manipula cache de dados/instruções do PS2
+// Implementado via chamada ao interpretador para garantir precisão
+void recCACHE()
 {
-	//xMOV(ptr32[&cpuRegs.code], (u32)cpuRegs.code );
-	//xMOV(ptr32[&cpuRegs.pc], (u32)pc );
-	//iFlushCall(FLUSH_EVERYTHING);
-	//xFastCall((void*)(uptr)R5900::Interpreter::OpcodeImpl::CACHE );
-	//branch = 2;
+	// Usa recBranchCall para garantir que branch test seja executado após a operação
+	// Isso é necessário porque CACHE pode modificar estado que requer verificação de eventos
+	recBranchCall(R5900::Interpreter::OpcodeImpl::CACHE);
 }
 
 void recTGE()

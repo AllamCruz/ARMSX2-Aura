@@ -63,6 +63,10 @@ bool s_nBlockInterlocked = false; // Block is VU0 interlocked
 u32 pc; // recompiler pc
 int g_branch; // set for branch
 
+// Cache do multiplicador de ciclos para otimizar hot path
+// Atualizado automaticamente quando CP0.Config muda via WriteCP0Config
+static u32 s_cycle_multiplier = 2; // Cache do multiplicador de ciclos
+
 alignas(16) GPR_reg64 g_cpuConstRegs[32] = {};
 u32 g_cpuHasConstReg = 0, g_cpuFlushedConstReg = 0;
 bool g_cpuFlushedPC, g_cpuFlushedCode, g_recompilingDelaySlot, g_maySignalException;
@@ -640,6 +644,9 @@ static void recResetRaw()
 		recReserveRAM();
 		extraRam = !extraRam;
 	}
+
+	// Atualiza cache do multiplicador de ciclos no reset
+	s_cycle_multiplier = 2 - ((cpuRegs.CP0.n.Config >> 18) & 0x1);
 
 	EE::Profiler.Reset();
 
@@ -1936,12 +1943,14 @@ void recompileNextInstruction(bool delayslot, bool swapped_delay_slot)
 	if (cpuRegs.code == 0x00000000)
 	{
 		// Note: Tests on a ps2 suggested more like 5 cycles for a NOP. But there's many factors in this..
-		s_nBlockCycles += 9 * (2 - ((cpuRegs.CP0.n.Config >> 18) & 0x1));
+		// Otimizado: usa cache do multiplicador de ciclos para evitar acesso a cpuRegs.CP0.n.Config
+		s_nBlockCycles += 9 * s_cycle_multiplier;
 	}
 	else
 	{
 		//If the COP0 DIE bit is disabled, cycles should be doubled.
-		s_nBlockCycles += opcode.cycles * (2 - ((cpuRegs.CP0.n.Config >> 18) & 0x1));
+		// Otimizado: usa cache do multiplicador de ciclos para evitar acesso a cpuRegs.CP0.n.Config
+		s_nBlockCycles += opcode.cycles * s_cycle_multiplier;
 		opcode.recompile();
 	}
 

@@ -19,6 +19,9 @@ bool iopIsDelaySlot = false;
 static bool branch2 = 0;
 static u32 branchPC;
 
+// Performance optimization: cache debug state
+static bool s_psx_debug_enabled = false;
+
 static void doBranch(s32 tar);	// forward declared prototype
 
 /*********************************************************
@@ -201,18 +204,21 @@ void psxCheckMemcheck()
 static __fi void execI()
 {
 	// This function is called for every instruction.
-	// Enabling the define below will probably, no, will cause the interpretor to be slower.
-//#define EXTRA_DEBUG
-#if defined(EXTRA_DEBUG) || defined(PCSX2_DEVBUILD)
-	if (psxIsBreakpointNeeded(psxRegs.pc))
-		psxBreakpoint(false);
+	// Optimized hot path - debug checks moved to unlikely branch for better performance
+	
+	// Debug checks only when enabled (runtime flag) - avoids overhead in release builds
+	if (unlikely(s_psx_debug_enabled)) [[unlikely]]
+	{
+		if (psxIsBreakpointNeeded(psxRegs.pc))
+			psxBreakpoint(false);
+		psxCheckMemcheck();
+	}
 
-	psxCheckMemcheck();
-#endif
-
-	// Inject IRX hack
-	if (psxRegs.pc == 0x1630 && EmuConfig.CurrentIRX.length() > 3) {
-		if (iopMemRead32(0x20018) == 0x1F) {
+	// Inject IRX hack - only check when PC matches (rare case, optimized with unlikely)
+	if (unlikely(psxRegs.pc == 0x1630 && EmuConfig.CurrentIRX.length() > 3)) [[unlikely]]
+	{
+		if (iopMemRead32(0x20018) == 0x1F)
+		{
 			// FIXME do I need to increase the module count (0x1F -> 0x20)
 			iopMemWrite32(0x20094, 0xbffc0000);
 		}
@@ -220,9 +226,10 @@ static __fi void execI()
 
 	psxRegs.code = iopMemRead32(psxRegs.pc);
 
-		PSXCPU_LOG("%s", disR3000AF(psxRegs.code, psxRegs.pc));
+	// Logging removed from hot path for performance
+	// Can be re-enabled via breakpoint if needed for debugging
 
-	psxRegs.pc+= 4;
+	psxRegs.pc += 4;
 	psxRegs.cycle++;
 
 	psxBSC[psxRegs.code >> 26]();
@@ -249,6 +256,12 @@ static void doBranch(s32 tar) {
 	psxRegs.pc = branchPC;
 
 	iopEventTest();
+}
+
+// Function to enable/disable debug checks
+void psxIntSetDebugEnabled(bool enabled)
+{
+	s_psx_debug_enabled = enabled;
 }
 
 static void intReserve() {

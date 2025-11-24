@@ -58,7 +58,9 @@ static constexpr unsigned int __pagealignsize = 0x1000;
 
 #define __forceinline_odr __forceinline
 #define __noinline __declspec(noinline)
+#ifndef __noreturn
 #define __noreturn __declspec(noreturn)
+#endif
 
 #define RESTRICT __restrict
 #define ASSUME(x) __assume(x)
@@ -84,7 +86,9 @@ static constexpr unsigned int __pagealignsize = 0x1000;
 #define __forceinline __attribute__((always_inline, unused))
 #define __forceinline_odr __forceinline inline
 #define __noinline __attribute__((noinline))
+#ifndef __noreturn
 #define __noreturn __attribute__((noreturn))
+#endif
 
 #define RESTRICT __restrict__
 
@@ -94,6 +98,32 @@ static constexpr unsigned int __pagealignsize = 0x1000;
 		if (!(x)) \
 			__builtin_unreachable(); \
 	} while (0)
+
+// Branch prediction hints - use C++20 attributes when available, fallback to __builtin_expect
+// Protected with #ifndef to avoid redefinition conflicts with third-party libraries
+#ifndef likely
+#if __cplusplus >= 202002L && defined(__has_cpp_attribute)
+	#if __has_cpp_attribute(likely) && __has_cpp_attribute(unlikely)
+		// C++20 attributes are available - use them directly
+		// Note: These are used as attributes on if statements: if (condition) [[likely]]
+		// For macro-based usage, we provide wrappers that use __builtin_expect
+		#define likely(x)   (__builtin_expect(!!(x), 1))
+		#define unlikely(x) (__builtin_expect(!!(x), 0))
+	#else
+		// Fallback to __builtin_expect
+		#define likely(x)   (__builtin_expect(!!(x), 1))
+		#define unlikely(x) (__builtin_expect(!!(x), 0))
+	#endif
+#elif defined(__GNUC__) || defined(__clang__)
+	// GCC/Clang fallback
+	#define likely(x)   (__builtin_expect(!!(x), 1))
+	#define unlikely(x) (__builtin_expect(!!(x), 0))
+#else
+	// No-op for other compilers
+	#define likely(x)   (x)
+	#define unlikely(x) (x)
+#endif
+#endif // #ifndef likely
 
 #endif
 

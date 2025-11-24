@@ -48,7 +48,7 @@ __ri void vifExecQueue(int idx)
 	/*if (idx && !INSTANT_VU1)
 	{
 		VU1.cycle -= 256;
-		CpuVU1->ExecuteBlock(0);
+		CpuVU1->ExecuteBlock();
 	}*/
 }
 

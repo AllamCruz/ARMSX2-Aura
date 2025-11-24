@@ -192,12 +192,26 @@ void CBreakPoints::AddBreakPoint(BreakPointCpu cpu, u32 addr, bool temp, bool en
 
 		breakPoints_.push_back(pt);
 		Update(cpu, addr);
+		
+		// Atualiza cache de breakpoints para otimizar hot path
+		if (cpu == BREAKPOINT_EE || cpu == BREAKPOINT_IOP_AND_EE)
+		{
+			extern void intUpdateBreakpointCache();
+			intUpdateBreakpointCache();
+		}
 	}
 	else if (!breakPoints_[bp].enabled)
 	{
 		breakPoints_[bp].enabled = true;
 		breakPoints_[bp].hasCond = false;
 		Update(cpu, addr);
+		
+		// Atualiza cache de breakpoints para otimizar hot path
+		if (cpu == BREAKPOINT_EE || cpu == BREAKPOINT_IOP_AND_EE)
+		{
+			extern void intUpdateBreakpointCache();
+			intUpdateBreakpointCache();
+		}
 	}
 }
 
@@ -214,6 +228,13 @@ void CBreakPoints::RemoveBreakPoint(BreakPointCpu cpu, u32 addr)
 			breakPoints_.erase(breakPoints_.begin() + bp);
 
 		Update(cpu, addr);
+		
+		// Atualiza cache de breakpoints para otimizar hot path
+		if (cpu == BREAKPOINT_EE || cpu == BREAKPOINT_IOP_AND_EE)
+		{
+			extern void intUpdateBreakpointCache();
+			intUpdateBreakpointCache();
+		}
 	}
 }
 
@@ -224,6 +245,13 @@ void CBreakPoints::ChangeBreakPoint(BreakPointCpu cpu, u32 addr, bool status)
 	{
 		breakPoints_[bp].enabled = status;
 		Update(cpu, addr);
+		
+		// Atualiza cache de breakpoints para otimizar hot path
+		if (cpu == BREAKPOINT_EE || cpu == BREAKPOINT_IOP_AND_EE)
+		{
+			extern void intUpdateBreakpointCache();
+			intUpdateBreakpointCache();
+		}
 	}
 }
 
@@ -233,6 +261,10 @@ void CBreakPoints::ClearAllBreakPoints()
 	{
 		breakPoints_.clear();
 		Update();
+		
+		// Atualiza cache de breakpoints para otimizar hot path
+		extern void intUpdateBreakpointCache();
+		intUpdateBreakpointCache();
 	}
 }
 
@@ -241,13 +273,23 @@ void CBreakPoints::ClearTemporaryBreakPoints()
 	if (breakPoints_.empty())
 		return;
 
+	bool hadEEBreakpoints = false;
 	for (int i = (int)breakPoints_.size() - 1; i >= 0; --i)
 	{
 		if (breakPoints_[i].temporary)
 		{
+			if (breakPoints_[i].cpu == BREAKPOINT_EE || breakPoints_[i].cpu == BREAKPOINT_IOP_AND_EE)
+				hadEEBreakpoints = true;
 			Update(breakPoints_[i].cpu, breakPoints_[i].addr);
 			breakPoints_.erase(breakPoints_.begin() + i);
 		}
+	}
+	
+	// Atualiza cache de breakpoints se havia breakpoints EE
+	if (hadEEBreakpoints)
+	{
+		extern void intUpdateBreakpointCache();
+		intUpdateBreakpointCache();
 	}
 }
 
@@ -312,6 +354,13 @@ void CBreakPoints::AddMemCheck(BreakPointCpu cpu, u32 start, u32 end, MemCheckCo
 
 		memChecks_.push_back(check);
 		Update(cpu);
+		
+		// Atualiza cache de memchecks para otimizar hot path
+		if (cpu == BREAKPOINT_EE || cpu == BREAKPOINT_IOP_AND_EE)
+		{
+			extern void intUpdateMemcheckCache();
+			intUpdateMemcheckCache();
+		}
 	}
 	else
 	{
@@ -331,6 +380,13 @@ void CBreakPoints::RemoveMemCheck(BreakPointCpu cpu, u32 start, u32 end)
 	{
 		memChecks_.erase(memChecks_.begin() + mc);
 		Update(cpu);
+		
+		// Atualiza cache de memchecks para otimizar hot path
+		if (cpu == BREAKPOINT_EE || cpu == BREAKPOINT_IOP_AND_EE)
+		{
+			extern void intUpdateMemcheckCache();
+			intUpdateMemcheckCache();
+		}
 	}
 }
 
@@ -385,6 +441,10 @@ void CBreakPoints::ClearAllMemChecks()
 	{
 		memChecks_.clear();
 		Update();
+		
+		// Atualiza cache de memchecks para otimizar hot path
+		extern void intUpdateMemcheckCache();
+		intUpdateMemcheckCache();
 	}
 }
 

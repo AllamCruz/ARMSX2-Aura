@@ -879,6 +879,8 @@ template<int vunum> static void vuMicroWrite8(u32 addr,mem8_t data) {
 
 	if (vunum && THREAD_VU1) {
 		vu1Thread.WriteMicroMem(addr, &data, sizeof(u8));
+		// Sincronização após escrita para garantir consistência e evitar race conditions
+		vu1Thread.WaitVU();
 		return;
 	}
 	if (vu->Micro[addr]!=data) {     // Clear before writing new data
@@ -892,6 +894,8 @@ template<int vunum> static void vuMicroWrite16(u32 addr, mem16_t data) {
 
 	if (vunum && THREAD_VU1) {
 		vu1Thread.WriteMicroMem(addr, &data, sizeof(u16));
+		// Sincronização após escrita para garantir consistência e evitar race conditions
+		vu1Thread.WaitVU();
 		return;
 	}
 	if (*(u16*)&vu->Micro[addr]!=data) {
@@ -905,6 +909,8 @@ template<int vunum> static void vuMicroWrite32(u32 addr, mem32_t data) {
 
 	if (vunum && THREAD_VU1) {
 		vu1Thread.WriteMicroMem(addr, &data, sizeof(u32));
+		// Sincronização após escrita para garantir consistência e evitar race conditions
+		vu1Thread.WaitVU();
 		return;
 	}
 	if (*(u32*)&vu->Micro[addr]!=data) {
@@ -918,6 +924,8 @@ template<int vunum> static void vuMicroWrite64(u32 addr, mem64_t data) {
 
 	if (vunum && THREAD_VU1) {
 		vu1Thread.WriteMicroMem(addr, &data, sizeof(u64));
+		// Sincronização após escrita para garantir consistência e evitar race conditions
+		vu1Thread.WaitVU();
 		return;
 	}
 
@@ -934,6 +942,8 @@ template<int vunum> static void TAKES_R128 vuMicroWrite128(u32 addr, r128 data) 
 
 	if (vunum && THREAD_VU1) {
 		vu1Thread.WriteMicroMem(addr, &udata, sizeof(u128));
+		// Sincronização após escrita para garantir consistência e evitar race conditions
+		vu1Thread.WaitVU();
 		return;
 	}
 	if ((u128&)vu->Micro[addr]!=udata) {
@@ -980,6 +990,8 @@ template<int vunum> static void vuDataWrite8(u32 addr, mem8_t data) {
 	addr      &= vunum ? 0x3fff: 0xfff;
 	if (vunum && THREAD_VU1) {
 		vu1Thread.WriteDataMem(addr, &data, sizeof(u8));
+		// Sincronização após escrita para garantir consistência e evitar race conditions
+		vu1Thread.WaitVU();
 		return;
 	}
 	vu->Mem[addr] = data;
@@ -989,6 +1001,8 @@ template<int vunum> static void vuDataWrite16(u32 addr, mem16_t data) {
 	addr      &= vunum ? 0x3fff: 0xfff;
 	if (vunum && THREAD_VU1) {
 		vu1Thread.WriteDataMem(addr, &data, sizeof(u16));
+		// Sincronização após escrita para garantir consistência e evitar race conditions
+		vu1Thread.WaitVU();
 		return;
 	}
 	*(u16*)&vu->Mem[addr] = data;
@@ -998,6 +1012,8 @@ template<int vunum> static void vuDataWrite32(u32 addr, mem32_t data) {
 	addr      &= vunum ? 0x3fff: 0xfff;
 	if (vunum && THREAD_VU1) {
 		vu1Thread.WriteDataMem(addr, &data, sizeof(u32));
+		// Sincronização após escrita para garantir consistência e evitar race conditions
+		vu1Thread.WaitVU();
 		return;
 	}
 	*(u32*)&vu->Mem[addr] = data;
@@ -1007,6 +1023,8 @@ template<int vunum> static void vuDataWrite64(u32 addr, mem64_t data) {
 	addr      &= vunum ? 0x3fff: 0xfff;
 	if (vunum && THREAD_VU1) {
 		vu1Thread.WriteDataMem(addr, &data, sizeof(u64));
+		// Sincronização após escrita para garantir consistência e evitar race conditions
+		vu1Thread.WaitVU();
 		return;
 	}
 	*(u64*)&vu->Mem[addr] = data;
@@ -1017,6 +1035,8 @@ template<int vunum> static void TAKES_R128 vuDataWrite128(u32 addr, r128 data) {
 	if (vunum && THREAD_VU1) {
 		alignas(16) const u128 udata = r128_to_u128(data);
 		vu1Thread.WriteDataMem(addr, &udata, sizeof(u128));
+		// Sincronização após escrita para garantir consistência e evitar race conditions
+		vu1Thread.WaitVU();
 		return;
 	}
 	r128_store_unaligned(&vu->Mem[addr], data);

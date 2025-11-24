@@ -1,13 +1,20 @@
 // SPDX-FileCopyrightText: 2002-2025 PCSX2 Dev Team
 // SPDX-License-Identifier: GPL-3.0+
 
-/* TODO
- -Fix the flags Proper as they aren't handle now..
- -Add BC Table opcodes
- -Add Interlock in QMFC2,QMTC2,CFC2,CTC2
- -Finish instruction set
- -Bug Fixes!!!
-*/
+// VU0 (Vector Unit 0) - Implementação do coprocessador de vetores do PS2
+// 
+// Sistema de Flags:
+// - STATUS_FLAG: Flags de status (Z, S, I, O) - atualizados por operações FMAC/FDIV
+// - MAC_FLAG: Flags MAC (multiplicação-acumulação) - atualizados por operações FMAC
+// - CLIP_FLAG: Flags de clipping - atualizados pela instrução CLIP
+// Flags são atualizadas através de pipelines (FMAC, FDIV, EFU) que são "flushed" quando necessário
+//
+// Interlocks:
+// - Bit 0 do opcode indica se deve sincronizar com VU0 antes de executar
+// - QMFC2/CFC2: sincroniza e finaliza VU0 se bit 0 setado
+// - QMTC2/CTC2: sincroniza e espera VU0 se bit 0 setado
+//
+// BC Table opcodes: BC2F, BC2T, BC2FL, BC2TL já implementados
 
 #include "Common.h"
 
@@ -42,11 +49,11 @@ void COP2_Unknown()
 //****************************************************************************
 
 __fi void _vu0run(bool breakOnMbit, bool addCycles, bool sync_only) {
+	// Fast path: VU0 não está rodando, não precisa fazer nada
+	if (!(VU0.VI[REG_VPU_STAT].UL & 1)) [[likely]] return;
 
-	if (!(VU0.VI[REG_VPU_STAT].UL & 1)) return;
-
-	//VU0 is ahead of the EE and M-Bit is already encountered, so no need to wait for it, just catch up the EE
-	if ((VU0.flags & VUFLAG_MFLAGSET) && breakOnMbit && (s32)(cpuRegs.cycle - VU0.cycle) <= 0)
+	// VU0 está à frente do EE e M-Bit já foi encontrado, apenas sincroniza o EE
+	if ((VU0.flags & VUFLAG_MFLAGSET) && breakOnMbit && (s32)(cpuRegs.cycle - VU0.cycle) <= 0) [[unlikely]]
 	{
 		cpuRegs.cycle = VU0.cycle;
 		return;
@@ -62,7 +69,7 @@ __fi void _vu0run(bool breakOnMbit, bool addCycles, bool sync_only) {
 	{
 		runCycles  = (s32)(cpuRegs.cycle - VU0.cycle);
 
-		if (runCycles < 0)
+		if (runCycles < 0) [[unlikely]]
 			return;
 	}
 
@@ -75,9 +82,9 @@ __fi void _vu0run(bool breakOnMbit, bool addCycles, bool sync_only) {
 	if (addCycles)
 	{
 		cpuRegs.cycle += (VU0.cycle - startcycle);
-		CpuVU1->ExecuteBlock(0); // Catch up VU1 as it's likely fallen behind
+		CpuVU1->ExecuteBlock(); // Catch up VU1 as it's likely fallen behind
 
-		if(VU0.VI[REG_VPU_STAT].UL & 1)
+		if (VU0.VI[REG_VPU_STAT].UL & 1) [[unlikely]]
 			cpuSetNextEventDelta(4);
 	}
 }
@@ -114,60 +121,75 @@ namespace OpcodeImpl
 
 
 void QMFC2() {
-	vu0Sync();
-
-	if (cpuRegs.code & 1) {
+	// Interlock: sincroniza VU0 antes de ler registrador
+	// Bit 0 indica se deve finalizar VU0 (aguardar conclusão completa)
+	if (cpuRegs.code & 1) [[unlikely]] {
 		_vu0FinishMicro();
+	} else {
+		// Sincronização rápida apenas se VU0 estiver rodando
+		if (VU0.VI[REG_VPU_STAT].UL & 1) [[likely]]
+			vu0Sync();
 	}
 
-	if (_Rt_ == 0) return;
+	if (_Rt_ == 0) [[unlikely]] return;
 	cpuRegs.GPR.r[_Rt_].UD[0] = VU0.VF[_Fs_].UD[0];
 	cpuRegs.GPR.r[_Rt_].UD[1] = VU0.VF[_Fs_].UD[1];
 }
 
 void QMTC2() {
-	vu0Sync();
-
-	if (cpuRegs.code & 1) {
+	// Interlock: sincroniza VU0 antes de escrever registrador
+	// Bit 0 indica se deve aguardar M-Bit (aguardar até M-Bit ou conclusão)
+	if (cpuRegs.code & 1) [[unlikely]] {
 		_vu0WaitMicro();
+	} else {
+		// Sincronização rápida apenas se VU0 estiver rodando
+		if (VU0.VI[REG_VPU_STAT].UL & 1) [[likely]]
+			vu0Sync();
 	}
 
-	if (_Fs_ == 0) return;
+	if (_Fs_ == 0) [[unlikely]] return;
 	VU0.VF[_Fs_].UD[0] = cpuRegs.GPR.r[_Rt_].UD[0];
 	VU0.VF[_Fs_].UD[1] = cpuRegs.GPR.r[_Rt_].UD[1];
 }
 
 void CFC2() {
-	vu0Sync();
-
-	if (cpuRegs.code & 1) {
+	// Interlock: sincroniza VU0 antes de ler registrador de controle
+	// Bit 0 indica se deve finalizar VU0 (aguardar conclusão completa)
+	if (unlikely(cpuRegs.code & 1)) [[unlikely]] {
 		_vu0FinishMicro();
+	} else {
+		// Sincronização rápida apenas se VU0 estiver rodando
+		if (likely(VU0.VI[REG_VPU_STAT].UL & 1)) [[likely]]
+			vu0Sync();
 	}
 
-	if (_Rt_ == 0) return;
+	if (_Rt_ == 0) [[unlikely]] return;
 
-	if (_Fs_ == REG_R)
+	if (_Fs_ == REG_R) [[unlikely]]
 		cpuRegs.GPR.r[_Rt_].UL[0] = VU0.VI[REG_R].UL & 0x7FFFFF;
 	else
 	{
 		cpuRegs.GPR.r[_Rt_].UL[0] = VU0.VI[_Fs_].UL;
 
-		if (VU0.VI[_Fs_].UL & 0x80000000)
+		if (VU0.VI[_Fs_].UL & 0x80000000) [[unlikely]]
 			cpuRegs.GPR.r[_Rt_].UL[1] = 0xffffffff;
 		else
 			cpuRegs.GPR.r[_Rt_].UL[1] = 0;
 	}
-
 }
 
 void CTC2() {
-	vu0Sync();
-
-	if (cpuRegs.code & 1) {
+	// Interlock: sincroniza VU0 antes de escrever registrador de controle
+	// Bit 0 indica se deve aguardar M-Bit (aguardar até M-Bit ou conclusão)
+	if (unlikely(cpuRegs.code & 1)) [[unlikely]] {
 		_vu0WaitMicro();
+	} else {
+		// Sincronização rápida apenas se VU0 estiver rodando
+		if (likely(VU0.VI[REG_VPU_STAT].UL & 1)) [[likely]]
+			vu0Sync();
 	}
 
-	if (_Fs_ == 0) return;
+	if (_Fs_ == 0) [[unlikely]] return;
 
 	switch(_Fs_) {
 		case REG_MAC_FLAG: // read-only
@@ -179,18 +201,16 @@ void CTC2() {
 			break;
 		case REG_FBRST:
 			VU0.VI[REG_FBRST].UL = cpuRegs.GPR.r[_Rt_].UL[0] & 0x0C0C;
-			if (cpuRegs.GPR.r[_Rt_].UL[0] & 0x1) { // VU0 Force Break
+			if (cpuRegs.GPR.r[_Rt_].UL[0] & 0x1) [[unlikely]] { // VU0 Force Break
 				Console.Error("fixme: VU0 Force Break");
 			}
-			if (cpuRegs.GPR.r[_Rt_].UL[0] & 0x2) { // VU0 Reset
-				//Console.WriteLn("fixme: VU0 Reset");
+			if (cpuRegs.GPR.r[_Rt_].UL[0] & 0x2) [[unlikely]] { // VU0 Reset
 				vu0ResetRegs();
 			}
-			if (cpuRegs.GPR.r[_Rt_].UL[0] & 0x100) { // VU1 Force Break
+			if (cpuRegs.GPR.r[_Rt_].UL[0] & 0x100) [[unlikely]] { // VU1 Force Break
 				Console.Error("fixme: VU1 Force Break");
 			}
-			if (cpuRegs.GPR.r[_Rt_].UL[0] & 0x200) { // VU1 Reset
-//				Console.WriteLn("fixme: VU1 Reset");
+			if (cpuRegs.GPR.r[_Rt_].UL[0] & 0x200) [[unlikely]] { // VU1 Reset
 				vu1ResetRegs();
 			}
 			break;
@@ -200,6 +220,7 @@ void CTC2() {
 			break;
 		case REG_CLIP_FLAG:
 			VU0.clipflag = cpuRegs.GPR.r[_Rt_].UL[0];
+			break;
 		default:
 			VU0.VI[_Fs_].UL = cpuRegs.GPR.r[_Rt_].UL[0];
 			break;

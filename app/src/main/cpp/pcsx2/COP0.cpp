@@ -32,6 +32,11 @@ void WriteCP0Config(u32 value)
 	// Protect the read-only ICacheSize (IC) and DataCacheSize (DC) bits
 	cpuRegs.CP0.n.Config = value & ~0xFC0;
 	cpuRegs.CP0.n.Config |= 0x440;
+	
+	// Atualiza cache do multiplicador de ciclos quando Config muda
+	// Isso otimiza o hot path evitando recálculos em cada instrução
+	extern void intUpdateCycleMultiplier();
+	intUpdateCycleMultiplier();
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////

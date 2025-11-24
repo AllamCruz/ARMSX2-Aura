@@ -24,18 +24,21 @@ __inline u32 CalculateMinRunCycles(u32 cycles, bool requiresAccurateCycles)
 }
 
 // Executes a Block based on EE delta time
+// Otimizado com branch prediction e fast paths para melhor performance
 void BaseVUmicroCPU::ExecuteBlock(bool startUp)
 {
 	const u32& stat = VU0.VI[REG_VPU_STAT].UL;
 	const int test = m_Idx ? 0x100 : 1;
 
-	if (m_Idx && THREAD_VU1)
+	// Fast path: VU1 com MTVU ativo - apenas sincroniza mudanças
+	if (m_Idx && THREAD_VU1) [[unlikely]]
 	{
 		vu1Thread.Get_MTVUChanges();
 		return;
 	}
 
-	if (!(stat & test))
+	// Fast path: VU não está rodando - retorna imediatamente
+	if (!(stat & test)) [[unlikely]]
 	{
 		// VU currently flushes XGKICK on VU1 end so no need for this, yet
 		/*if (m_Idx == 1 && VU1.xgkickenable)
@@ -45,16 +48,18 @@ void BaseVUmicroCPU::ExecuteBlock(bool startUp)
 		return;
 	}
 
-	if (startUp)
+	// Startup mode: executa com 0 ciclos (usado quando VU é iniciado)
+	if (startUp) [[unlikely]]
 	{
 		Execute(CalculateMinRunCycles(0, false));
 	}
-	else // Continue Executing
+	else // Continue Executing: calcula delta baseado em ciclos do EE
 	{
 		u32 cycle = m_Idx ? VU1.cycle : VU0.cycle;
 		s32 delta = (s32)(u32)(cpuRegs.cycle - cycle);
 
-		if (delta > 0)
+		// Só executa se há ciclos pendentes (delta > 0)
+		if (delta > 0) [[likely]]
 			Execute(CalculateMinRunCycles(delta, false));
 	}
 }

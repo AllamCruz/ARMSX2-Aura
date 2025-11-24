@@ -70,6 +70,7 @@ set(pcsx2Sources
 	Counters.cpp
 	Dmac.cpp
 	GameDatabase.cpp
+	GamefixesCache.cpp
 	Elfheader.cpp
 	FW.cpp
 	FiFo.cpp
@@ -158,6 +159,7 @@ set(pcsx2Headers
 	Counters.h
 	Dmac.h
 	GameDatabase.h
+	GamefixesCache.h
 	Elfheader.h
 	FW.h
 	GameList.h

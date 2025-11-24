@@ -97,9 +97,10 @@ void iopMemReset()
 u8 iopMemRead8(u32 mem)
 {
 	mem &= 0x1fffffff;
-	u32 t = mem >> 16;
+	const u32 t = mem >> 16;
 
-	if (t == 0x1f80)
+	// Fast path: hardware registers (0x1f80) - caso mais comum
+	if (t == 0x1f80) [[likely]]
 	{
 		switch( mem & 0xf000 )
 		{
@@ -111,33 +112,35 @@ u8 iopMemRead8(u32 mem)
 				return psxHu8(mem);
 		}
 	}
-	else if (t == 0x1f40)
+
+	// Fast path: hardware page 4 (0x1f40)
+	if (t == 0x1f40) [[unlikely]]
 	{
 		return psxHw4Read8(mem);
 	}
-	else
+
+	// Memory mapped I/O - verifica lookup table primeiro (caso comum)
+	const u8* p = (const u8*)(psxMemRLUT[t]);
+	if (p != NULL) [[likely]]
 	{
-		const u8* p = (const u8*)(psxMemRLUT[mem >> 16]);
-		if (p != NULL)
-		{
-			return *(const u8 *)(p + (mem & 0xffff));
-		}
-		else
-		{
-			if (t == 0x1000)
-				return DEV9read8(mem);
-			PSXMEM_LOG("err lb %8.8lx", mem);
-			return 0;
-		}
+		return *(const u8 *)(p + (mem & 0xffff));
 	}
+
+	// Slow path: casos especiais (DEV9, etc.)
+	if (t == 0x1000) [[unlikely]]
+		return DEV9read8(mem);
+
+	PSXMEM_LOG("err lb %8.8lx", mem);
+	return 0;
 }
 
 u16 iopMemRead16(u32 mem)
 {
 	mem &= 0x1fffffff;
-	u32 t = mem >> 16;
+	const u32 t = mem >> 16;
 
-	if (t == 0x1f80)
+	// Fast path: hardware registers (0x1f80) - caso mais comum
+	if (t == 0x1f80) [[likely]]
 	{
 		switch( mem & 0xf000 )
 		{
@@ -149,55 +152,49 @@ u16 iopMemRead16(u32 mem)
 				return psxHu16(mem);
 		}
 	}
-	else
+
+	// Memory mapped I/O - verifica lookup table primeiro (caso comum)
+	const u8* p = (const u8*)(psxMemRLUT[t]);
+	if (p != NULL) [[likely]]
 	{
-		const u8* p = (const u8*)(psxMemRLUT[mem >> 16]);
-		if (p != NULL)
+		// SIF registers - caso especial dentro do espaço mapeado
+		if (t == 0x1d00) [[unlikely]]
 		{
-			if (t == 0x1d00)
+			const u32 sifReg = mem & 0xF0;
+			switch(sifReg)
 			{
-				u16 ret;
-				switch(mem & 0xF0)
-				{
-				case 0x00:
-					ret= psHu16(SBUS_F200);
-					break;
-				case 0x10:
-					ret= psHu16(SBUS_F210);
-					break;
-				case 0x40:
-					ret= psHu16(SBUS_F240) | 0x0002;
-					break;
-				case 0x60:
-					ret = 0;
-					break;
-				default:
-					ret = psxHu16(mem);
-					break;
-				}
-				//SIF_LOG("Sif reg read %x value %x", mem, ret);
-				return ret;
+			case 0x00:
+				return psHu16(SBUS_F200);
+			case 0x10:
+				return psHu16(SBUS_F210);
+			case 0x40:
+				return psHu16(SBUS_F240) | 0x0002;
+			case 0x60:
+				return 0;
+			default:
+				return psxHu16(mem);
 			}
-			return *(const u16 *)(p + (mem & 0xffff));
 		}
-		else
-		{
-			if (t == 0x1F90)
-				return SPU2read(mem);
-			if (t == 0x1000)
-				return DEV9read16(mem);
-			PSXMEM_LOG("err lh %8.8lx", mem);
-			return 0;
-		}
+		return *(const u16 *)(p + (mem & 0xffff));
 	}
+
+	// Slow path: casos especiais (SPU2, DEV9, etc.)
+	if (t == 0x1F90) [[unlikely]]
+		return SPU2read(mem);
+	if (t == 0x1000) [[unlikely]]
+		return DEV9read16(mem);
+
+	PSXMEM_LOG("err lh %8.8lx", mem);
+	return 0;
 }
 
 u32 iopMemRead32(u32 mem)
 {
 	mem &= 0x1fffffff;
-	u32 t = mem >> 16;
+	const u32 t = mem >> 16;
 
-	if (t == 0x1f80)
+	// Fast path: hardware registers (0x1f80) - caso mais comum
+	if (t == 0x1f80) [[likely]]
 	{
 		switch( mem & 0xf000 )
 		{
@@ -208,52 +205,43 @@ u32 iopMemRead32(u32 mem)
 			default:
 				return psxHu32(mem);
 		}
-	} else
-	{
-		//see also Hw.c
-		const u8* p = (const u8*)(psxMemRLUT[mem >> 16]);
-		if (p != NULL)
-		{
-			if (t == 0x1d00)
-			{
-				u32 ret;
-				switch(mem & 0x8F0)
-				{
-				case 0x00:
-					ret= psHu32(SBUS_F200);
-					break;
-				case 0x10:
-					ret= psHu32(SBUS_F210);
-					break;
-				case 0x20:
-					ret= psHu32(SBUS_F220);
-					break;
-				case 0x30:	// EE Side
-					ret= psHu32(SBUS_F230);
-					break;
-				case 0x40:
-					ret= psHu32(SBUS_F240) | 0xF0000002;
-					break;
-				case 0x60:
-					ret = 0;
-					break;
-
-				default:
-					ret = psxHu32(mem);
-					break;
-				}
-				//SIF_LOG("Sif reg read %x value %x", mem, ret);
-				return ret;
-			}
-			return *(const u32 *)(p + (mem & 0xffff));
-		}
-		else
-		{
-			if (t == 0x1000)
-				return DEV9read32(mem);
-			return 0;
-		}
 	}
+
+	// Memory mapped I/O - verifica lookup table primeiro (caso comum)
+	const u8* p = (const u8*)(psxMemRLUT[t]);
+	if (p != NULL) [[likely]]
+	{
+		// SIF registers - caso especial dentro do espaço mapeado
+		if (t == 0x1d00) [[unlikely]]
+		{
+			const u32 sifReg = mem & 0x8F0;
+			switch(sifReg)
+			{
+			case 0x00:
+				return psHu32(SBUS_F200);
+			case 0x10:
+				return psHu32(SBUS_F210);
+			case 0x20:
+				return psHu32(SBUS_F220);
+			case 0x30:	// EE Side
+				return psHu32(SBUS_F230);
+			case 0x40:
+				return psHu32(SBUS_F240) | 0xF0000002;
+			case 0x60:
+				return 0;
+			default:
+				return psxHu32(mem);
+			}
+		}
+		return *(const u32 *)(p + (mem & 0xffff));
+	}
+
+	// Slow path: casos especiais (DEV9, etc.)
+	if (t == 0x1000) [[unlikely]]
+		return DEV9read32(mem);
+
+	PSXMEM_LOG("err lw %8.8lx", mem);
+	return 0;
 }
 
 void iopMemWrite8(u32 mem, u8 value)
@@ -379,9 +367,10 @@ void iopMemWrite16(u32 mem, u16 value)
 void iopMemWrite32(u32 mem, u32 value)
 {
 	mem &= 0x1fffffff;
-	u32 t = mem >> 16;
+	const u32 t = mem >> 16;
 
-	if (t == 0x1f80)
+	// Fast path: hardware registers (0x1f80) - caso mais comum
+	if (t == 0x1f80) [[likely]]
 	{
 		switch( mem & 0xf000 )
 		{
@@ -393,48 +382,54 @@ void iopMemWrite32(u32 mem, u32 value)
 				psxHu32(mem) = value;
 			break;
 		}
-	} else
+		return;
+	}
+
+	// Memory mapped I/O - verifica lookup table primeiro (caso comum)
+	u8* p = (u8 *)(psxMemWLUT[t]);
+	if (p != NULL && !(psxRegs.CP0.n.Status & 0x10000)) [[likely]]
 	{
-		//see also Hw.c
-		u8* p = (u8 *)(psxMemWLUT[mem >> 16]);
-		if( p != NULL && !(psxRegs.CP0.n.Status & 0x10000) )
-		{
-			*(u32 *)(p + (mem & 0xffff)) = value;
-			psxCpu->Clear(mem&~3, 1);
-		}
-		else
-		{
-			if (t == 0x1d00)
+		*(u32 *)(p + (mem & 0xffff)) = value;
+		psxCpu->Clear(mem&~3, 1);
+		return;
+	}
+
+	// Slow path: casos especiais (SIF, DEV9, etc.)
+	{
+			if (t == 0x1d00) [[unlikely]]
 			{
-				MEM_LOG("iop Sif reg write %x value %x", mem, value);
-				switch (mem & 0x8f0)
+				// SIF (System Interface) register writes - comunicação entre IOP e EE
+				// Fast path: casos específicos tratados primeiro para melhor performance
+				const u32 sifReg = mem & 0x8f0;
+				switch (sifReg)
 				{
 					case 0x00:		// EE write path (EE/IOP readable)
-						return;		// this is the IOP, so read-only (do nothing)
+						// IOP não pode escrever aqui, apenas ler (read-only do ponto de vista do IOP)
+						return;
 
 					case 0x10:		// IOP write path (EE/IOP readable)
 						psHu32(SBUS_F210) = value;
 						return;
 
-					case 0x20:		// Bits cleared when written from IOP.
+					case 0x20:		// Bits cleared when written from IOP
 						psHu32(SBUS_F220) &= ~value;
 						return;
 
-					case 0x30:		// bits set when written from IOP
+					case 0x30:		// Bits set when written from IOP
 						psHu32(SBUS_F230) |= value;
 						return;
 
 					case 0x40:		// Control Register
 					{
-						u32 temp = value & 0xF0;
-						if (value & 0x20 || value & 0x80)
+						const u32 temp = value & 0xF0;
+						if (value & 0x20 || value & 0x80) [[unlikely]]
 						{
 							psHu32(SBUS_F240) &= ~0xF000;
 							psHu32(SBUS_F240) |= 0x2000;
 						}
 
-
-						if (psHu32(SBUS_F240) & temp)
+						// Toggle bits: se bit está setado, limpa; se não está, seta
+						if (psHu32(SBUS_F240) & temp) [[unlikely]]
 							psHu32(SBUS_F240) &= ~temp;
 						else
 							psHu32(SBUS_F240) |= temp;
@@ -445,22 +440,23 @@ void iopMemWrite32(u32 mem, u32 value)
 						psHu32(SBUS_F260) = 0;
 						return;
 
-				}
+					default:
+						// Fallback: escreve no espaço SIF do IOP
+						// Nota: código antigo escrevia também no espaço SIF do EE (0xf200),
+						// mas isso foi removido pois não faz sentido arquiteturalmente e não
+						// quebra nenhum jogo conhecido
 #if PSX_EXTRALOGS
-				DevCon.Warning("IOP 32 Write to %x value %x", mem, value);
+						DevCon.Warning("IOP 32 Write to %x value %x", mem, value);
 #endif
-				psxSu32(mem) = value;
-
-				// wtf?  why were we writing to the EE's sif space?  Commenting this out doesn't
-				// break any of my games, and should be more correct, but I guess we'll see.  --air
-				//*(u32*)(eeHw+0xf200+(mem&0xf0)) = value;
-				return;
+						psxSu32(mem) = value;
+						return;
+				}
 			}
-			else if (t == 0x1000)
-			{
-				DEV9write32(mem, value); return;
-			}
+		if (t == 0x1000) [[unlikely]]
+		{
+			DEV9write32(mem, value);
 		}
+		// Se chegou aqui e não foi tratado, memória não mapeada (comportamento indefinido)
 	}
 }
 

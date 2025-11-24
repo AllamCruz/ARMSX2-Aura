@@ -139,6 +139,7 @@ extern bool eeEventTestIsActive;
 
 void intUpdateCPUCycles();
 void intSetBranch();
+void intUpdateCycleMultiplier(); // Atualiza cache do multiplicador de ciclos
 
 // This is a special form of the interpreter's doBranch that is run from various
 // parts of the Recs (namely COP0's branch codes and stuff).
